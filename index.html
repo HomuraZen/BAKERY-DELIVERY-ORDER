@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JUTA FNB — Bakery Delivery Order Generator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f4f4f4; font-family: Arial, sans-serif; padding: 20px; color: #333; }
+  h1 { font-size: 20px; margin-bottom: 16px; color: #222; }
+  h2 { font-size: 16px; margin-bottom: 14px; color: #333; }
+  .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: bold; color: #555; }
+  input[type=text], input[type=date], input[type=number] {
+    padding: 7px 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; width: 100%;
+  }
+  .att { font-size: 13px; color: #888; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #f0f0f0; padding: 9px 10px; font-size: 12px; font-weight: bold; border-bottom: 2px solid #ddd; white-space: nowrap; text-align: center; }
+  th.left { text-align: left; }
+  td { padding: 8px 10px; border-bottom: 1px solid #eee; font-size: 13px; }
+  tr:nth-child(even) td { background: #fafafa; }
+  td input[type=number] { width: 52px; text-align: center; }
+  td input[type=text].notes { width: 130px; }
+  td input[type=text].unit-in { width: 70px; }
+  td input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; }
+  .center { text-align: center; }
+  .btn { padding: 9px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+  .btn-green { background: #4caf50; color: #fff; margin-top: 10px; }
+  .btn-red { background: #ff6b6b; color: #fff; padding: 4px 10px; font-size: 12px; }
+  .btn-grey { background: #6c757d; color: #fff; }
+  .btn-blue { background: #007bff; color: #fff; }
+  .actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .overflow { overflow-x: auto; }
+  tr.category-row td {
+    background: #7b8cde !important;
+    color: #fff;
+    font-weight: bold;
+    font-size: 13px;
+    padding: 8px 10px;
+    letter-spacing: 0.3px;
+  }
+  @media print {
+    body { background: white; padding: 0; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header Card -->
+<div class="card no-print">
+  <h1>JUTA FNB — Bakery Delivery Order Generator</h1>
+  <div class="grid2">
+    <div>
+      <label>Staff Name *</label>
+      <input type="text" id="staffName" placeholder="Enter staff name" />
+    </div>
+    <div>
+      <label>Date</label>
+      <input type="date" id="orderDate" />
+    </div>
+  </div>
+  <p class="att">ATT: MR HONG — 012 7638835</p>
+  <div>
+    <label>Delivery to (Branch) *</label>
+    <input type="text" id="branch" placeholder="e.g. Damansara Uptown, TRX, Batu Pahat" />
+  </div>
+</div>
+
+<!-- Main Items Card -->
+<div class="card no-print">
+  <h2>Bakery Items</h2>
+  <div class="overflow">
+    <table id="mainTable">
+      <thead>
+        <tr>
+          <th class="left">Item Name</th>
+          <th>Qty</th>
+          <th>Unit</th>
+          <th>Delivered ✓</th>
+          <th>Branch ✓</th>
+          <th class="left">Notes</th>
+        </tr>
+      </thead>
+      <tbody id="mainBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Other / Ad-hoc Items Card -->
+<div class="card no-print">
+  <h2>Other / Ad-hoc Items</h2>
+  <div class="overflow">
+    <table>
+      <thead>
+        <tr>
+          <th class="left">Item Name</th>
+          <th>Qty</th>
+          <th>Unit</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="bakeryBody"></tbody>
+    </table>
+  </div>
+  <button class="btn btn-green" onclick="addBakeryRow()">+ Add Row</button>
+</div>
+
+<!-- Actions -->
+<div class="actions no-print">
+  <button class="btn btn-grey" onclick="resetForm()">↺ Reset</button>
+  <button class="btn btn-blue" onclick="generatePrint()">🖨 Print / Save as PDF</button>
+</div>
+
+<script>
+// Categorized bakery SKU catalog
+const categories = [
+  {
+    name: "Slice Cake",
+    items: [
+      { name: "Black Sesame", unit: "Slice" },
+      { name: "Cotton Berry", unit: "Slice" },
+      { name: "Dark Chocolate Sea Salt", unit: "Slice" },
+      { name: "Earl Grey Yellow Peach", unit: "Slice" },
+      { name: "Hojicha Mochi", unit: "Slice" },
+      { name: "Jasmine Grape", unit: "Slice" },
+      { name: "Lemon Jelly", unit: "Slice" },
+      { name: "Mango Pomelo", unit: "Slice" },
+      { name: "Matcha Forest", unit: "Slice" },
+      { name: "Pistachio Raspberry", unit: "Slice" },
+      { name: "Taro Pandan", unit: "Slice" },
+      { name: "Brulee Basque Burnt Cheesecake", unit: "Slice" },
+      { name: "Strawberry Cake", unit: "Slice" },
+      { name: "Castella Cheese", unit: "Slice" },
+    ]
+  },
+  {
+    name: "Cake Box",
+    items: [
+      { name: "Tiramisu Box", unit: "Box" },
+      { name: "Matcha Tiramisu Box", unit: "Box" },
+      { name: "Pistachio Houjicha Box", unit: "Box" },
+    ]
+  },
+  {
+    name: "Canele",
+    items: [
+      { name: "Original Canele", unit: "Pcs" },
+      { name: "Matcha Canele", unit: "Pcs" },
+    ]
+  },
+  {
+    name: "Mini Floss",
+    items: [
+      { name: "Original Mini Floss Cake", unit: "Pcs" },
+      { name: "Seaweed Mini Floss Cake", unit: "Pcs" },
+      { name: "Taro Mochi Mini Floss Cake", unit: "Pcs" },
+    ]
+  },
+  {
+    name: "Loaf",
+    items: [
+      { name: "Banana Loaf", unit: "Slice" },
+      { name: "Marble Loaf", unit: "Slice" },
+      { name: "Yuzu Loaf", unit: "Slice" },
+    ]
+  },
+  {
+    name: "Pastries",
+    items: [
+      { name: "Original Croissant (Plain)", unit: "Pcs" },
+      { name: "Pain Au Chocolate", unit: "Pcs" },
+      { name: "Cinnamon Roll", unit: "Pcs" },
+      { name: "Almond Croissant", unit: "Pcs" },
+      { name: "Mentai German Sausage", unit: "Pcs" },
+      { name: "Ham & Cheese Pain Suisse", unit: "Pcs" },
+      { name: "Salmon Spinach Quiche", unit: "Pcs" },
+      { name: "Chicken & Mushroom Quiche", unit: "Pcs" },
+      { name: "Caramelised Onion & Mushroom Quiche", unit: "Pcs" },
+      { name: "Salmon Mentai Quiche", unit: "Pcs" },
+    ]
+  },
+  {
+    name: "Cookies",
+    items: [
+      { name: "Cookies (100g)", unit: "Pkt" },
+      { name: "Cookies with Bottle (190g)", unit: "Btl" },
+    ]
+  },
+  {
+    name: "Others",
+    items: [
+      { name: "Strawberry Jam", unit: "Btl" },
+      { name: "Chocolate Stamp 400g", unit: "Pkt" },
+    ]
+  },
+];
+
+// Flatten into a single indexed list, remembering category boundaries
+const fixedItems = [];
+categories.forEach(cat => {
+  cat.items.forEach(item => fixedItems.push(item));
+});
+
+// Set today's date
+document.getElementById("orderDate").value = new Date().toISOString().split("T")[0];
+
+// Build main items table with category header rows
+const mainBody = document.getElementById("mainBody");
+let globalIndex = 0;
+categories.forEach(cat => {
+  const catRow = document.createElement("tr");
+  catRow.className = "category-row";
+  catRow.innerHTML = `<td colspan="6">${cat.name}</td>`;
+  mainBody.appendChild(catRow);
+
+  cat.items.forEach(item => {
+    const i = globalIndex++;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${item.name}</td>
+      <td class="center"><input type="number" min="0" id="qty_${i}" placeholder="0" /></td>
+      <td class="center" style="color:#777">${item.unit}</td>
+      <td class="center"><input type="checkbox" id="del_${i}" /></td>
+      <td class="center"><input type="checkbox" id="chk_${i}" /></td>
+      <td><input type="text" class="notes" id="note_${i}" placeholder="Remarks..." /></td>
+    `;
+    mainBody.appendChild(tr);
+  });
+});
+
+// Ad-hoc rows
+let bakeryCount = 0;
+function addBakeryRow() {
+  const tbody = document.getElementById("bakeryBody");
+  const idx = bakeryCount++;
+  const tr = document.createElement("tr");
+  tr.id = `brow_${idx}`;
+  tr.innerHTML = `
+    <td><input type="text" id="bname_${idx}" placeholder="e.g. Sample item" /></td>
+    <td class="center"><input type="number" min="0" id="bqty_${idx}" placeholder="0" /></td>
+    <td class="center"><input type="text" class="unit-in" id="bunit_${idx}" placeholder="Pcs/Slice/Box" /></td>
+    <td class="center"><button class="btn btn-red" onclick="removeBakeryRow('brow_${idx}')">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+// Add 5 default ad-hoc rows
+for (let i = 0; i < 5; i++) addBakeryRow();
+
+function removeBakeryRow(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function generatePrint() {
+  const staffName = document.getElementById("staffName").value.trim();
+  const date = document.getElementById("orderDate").value;
+  const branch = document.getElementById("branch").value.trim();
+
+  if (!staffName || !branch) {
+    alert("Please fill in Staff Name and Delivery Branch.");
+    return;
+  }
+
+  let rows = "";
+
+  categories.forEach(cat => {
+    // Collect any non-zero items in this category first
+    let catRows = "";
+    cat.items.forEach(item => {
+      const i = fixedItems.indexOf(item);
+      const qty = document.getElementById(`qty_${i}`).value;
+      if (!qty || qty == 0) return;
+      const del = document.getElementById(`del_${i}`).checked ? "✓" : "";
+      const chk = document.getElementById(`chk_${i}`).checked ? "✓" : "";
+      const note = document.getElementById(`note_${i}`).value;
+      catRows += `<tr>
+        <td>${item.name}</td>
+        <td style="text-align:center">${qty}</td>
+        <td style="text-align:center">${item.unit}</td>
+        <td style="text-align:center">${del}</td>
+        <td style="text-align:center">${chk}</td>
+        <td>${note}</td>
+      </tr>`;
+    });
+    if (catRows) {
+      rows += `<tr style="background:#7b8cde;color:#fff;font-weight:bold;">
+        <td colspan="6">${cat.name}</td>
+      </tr>`;
+      rows += catRows;
+    }
+  });
+
+  // Ad-hoc rows
+  document.querySelectorAll("[id^='brow_']").forEach(row => {
+    const idx = row.id.replace("brow_", "");
+    const name = document.getElementById(`bname_${idx}`)?.value.trim();
+    const qty = document.getElementById(`bqty_${idx}`)?.value;
+    const unit = document.getElementById(`bunit_${idx}`)?.value;
+    if (!name || !qty || qty == 0) return;
+    rows += `<tr>
+      <td>${name} <em style="color:#888">(Other)</em></td>
+      <td style="text-align:center">${qty}</td>
+      <td style="text-align:center">${unit}</td>
+      <td></td><td></td><td></td>
+    </tr>`;
+  });
+
+  if (!rows) {
+    alert("Please enter at least one item quantity.");
+    return;
+  }
+
+  const html = `<!DOCTYPE html><html><head><title>Bakery Delivery Order — ${branch}</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 30px; color: #333; font-size: 13px; }
+    h2 { text-align: center; margin: 0 0 4px 0; font-size: 16px; }
+    .sub { text-align: center; margin: 0 0 16px 0; font-size: 13px; }
+    .info p { margin: 4px 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th { background: #eee; border: 1px solid #ccc; padding: 8px; font-size: 12px; }
+    td { border: 1px solid #ccc; padding: 8px; font-size: 12px; }
+    @media print { body { padding: 15px; } }
+  </style></head><body>
+  <h2>JUTA FNB SDN BHD (202501027901)</h2>
+  <p class="sub">ATT: MR HONG — 012 7638835</p>
+  <div class="info">
+    <p><strong>Staff Name:</strong> ${staffName}</p>
+    <p><strong>Date:</strong> ${date}</p>
+    <p><strong>Delivery to:</strong> ${branch}</p>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="text-align:left">Item Name</th>
+        <th>Qty</th><th>Unit</th>
+        <th>Delivered ✓</th>
+        <th>Checked by Branch ✓</th>
+        <th style="text-align:left">Notes</th>
+      </tr>
+    </thead>
+    <tbody>${rows}</tbody>
+  </table>
+  </body></html>`;
+
+  const win = window.open("", "_blank");
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 400);
+}
+
+function resetForm() {
+  document.getElementById("staffName").value = "";
+  document.getElementById("orderDate").value = new Date().toISOString().split("T")[0];
+  document.getElementById("branch").value = "";
+  fixedItems.forEach((_, i) => {
+    document.getElementById(`qty_${i}`).value = "";
+    document.getElementById(`del_${i}`).checked = false;
+    document.getElementById(`chk_${i}`).checked = false;
+    document.getElementById(`note_${i}`).value = "";
+  });
+  document.getElementById("bakeryBody").innerHTML = "";
+  bakeryCount = 0;
+  for (let i = 0; i < 5; i++) addBakeryRow();
+}
+</script>
+</body>
+</html>
