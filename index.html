@@ -121,9 +121,10 @@ const categories = [
     name: "Slice Cake",
     items: [
       { name: "Black Sesame", unit: "Slice" },
+      { name: "Castle Cheese", unit: "Slice" },
       { name: "Cotton Berry", unit: "Slice" },
-      { name: "Dark Chocolate Sea Salt", unit: "Slice" },
-      { name: "Earl Grey Yellow Peach", unit: "Slice" },
+      { name: "DCSS", unit: "Slice" },
+      { name: "Earl Grey", unit: "Slice" },
       { name: "Hojicha Mochi", unit: "Slice" },
       { name: "Jasmine Grape", unit: "Slice" },
       { name: "Lemon Jelly", unit: "Slice" },
@@ -131,69 +132,67 @@ const categories = [
       { name: "Matcha Forest", unit: "Slice" },
       { name: "Pistachio Raspberry", unit: "Slice" },
       { name: "Taro Pandan", unit: "Slice" },
-      { name: "Brulee Basque Burnt Cheesecake", unit: "Slice" },
-      { name: "Strawberry Cake", unit: "Slice" },
-      { name: "Castella Cheese", unit: "Slice" },
-    ]
-  },
-  {
-    name: "Cake Box",
-    items: [
-      { name: "Tiramisu Box", unit: "Box" },
-      { name: "Matcha Tiramisu Box", unit: "Box" },
-      { name: "Pistachio Houjicha Box", unit: "Box" },
-    ]
-  },
-  {
-    name: "Canele",
-    items: [
-      { name: "Original Canele", unit: "Pcs" },
-      { name: "Matcha Canele", unit: "Pcs" },
-    ]
-  },
-  {
-    name: "Mini Floss",
-    items: [
-      { name: "Original Mini Floss Cake", unit: "Pcs" },
-      { name: "Seaweed Mini Floss Cake", unit: "Pcs" },
-      { name: "Taro Mochi Mini Floss Cake", unit: "Pcs" },
+      { name: "Burnt Cheesecake", unit: "Slice" },
     ]
   },
   {
     name: "Loaf",
     items: [
-      { name: "Banana Loaf", unit: "Slice" },
       { name: "Marble Loaf", unit: "Slice" },
       { name: "Yuzu Loaf", unit: "Slice" },
+      { name: "Banana Loaf", unit: "Slice" },
     ]
   },
   {
-    name: "Pastries",
+    name: "Cake Box",
     items: [
-      { name: "Original Croissant (Plain)", unit: "Pcs" },
-      { name: "Pain Au Chocolate", unit: "Pcs" },
-      { name: "Cinnamon Roll", unit: "Pcs" },
-      { name: "Almond Croissant", unit: "Pcs" },
-      { name: "Mentai German Sausage", unit: "Pcs" },
-      { name: "Ham & Cheese Pain Suisse", unit: "Pcs" },
-      { name: "Salmon Spinach Quiche", unit: "Pcs" },
-      { name: "Chicken & Mushroom Quiche", unit: "Pcs" },
-      { name: "Caramelised Onion & Mushroom Quiche", unit: "Pcs" },
-      { name: "Salmon Mentai Quiche", unit: "Pcs" },
+      { name: "Tiramisu", unit: "Box" },
+      { name: "Matcha", unit: "Box" },
+      { name: "Pistachio", unit: "Box" },
     ]
   },
   {
     name: "Cookies",
     items: [
-      { name: "Cookies (100g)", unit: "Pkt" },
-      { name: "Cookies with Bottle (190g)", unit: "Btl" },
+      { name: "Cookies 190g", unit: "Pkt" },
+      { name: "Cookies 500g", unit: "Pkt" },
     ]
   },
   {
-    name: "Others",
+    name: "Pastry",
+    items: [
+      { name: "Plain Croissant", unit: "Pcs" },
+      { name: "Cinnamon Roll", unit: "Pcs" },
+      { name: "Pain Au Chocolate", unit: "Pcs" },
+    ]
+  },
+  {
+    name: "Canele",
+    items: [
+      { name: "Original", unit: "Pcs" },
+      { name: "Matcha", unit: "Pcs" },
+      { name: "Lemon", unit: "Pcs" },
+    ]
+  },
+  {
+    name: "Mini Floss",
+    items: [
+      { name: "Original", unit: "Pcs" },
+      { name: "Taro", unit: "Pcs" },
+      { name: "Salted", unit: "Pcs" },
+      { name: "Seaweed", unit: "Pcs" },
+    ]
+  },
+  {
+    name: "Fine Cake",
+    items: [
+      { name: "Strawberry Cake Base", unit: "Slice" },
+    ]
+  },
+  {
+    name: "Add On",
     items: [
       { name: "Strawberry Jam", unit: "Btl" },
-      { name: "Chocolate Stamp 400g", unit: "Pkt" },
     ]
   },
 ];
@@ -317,20 +316,40 @@ function generatePrint() {
   const html = `<!DOCTYPE html><html><head><title>Bakery Delivery Order — ${branch}</title>
   <style>
     body { font-family: Arial, sans-serif; padding: 30px; color: #333; font-size: 13px; }
-    h2 { text-align: center; margin: 0 0 4px 0; font-size: 16px; }
-    .sub { text-align: center; margin: 0 0 16px 0; font-size: 13px; }
-    .info p { margin: 4px 0; }
-    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-    th { background: #eee; border: 1px solid #ccc; padding: 8px; font-size: 12px; }
-    td { border: 1px solid #ccc; padding: 8px; font-size: 12px; }
+    .company-header { text-align: center; border-bottom: 3px solid #7b8cde; padding-bottom: 14px; margin-bottom: 16px; }
+    .company-name { font-size: 24px; font-weight: bold; color: #222; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .company-address { font-size: 11.5px; color: #666; line-height: 1.5; max-width: 480px; margin: 0 auto; }
+    .company-contact { font-size: 12px; color: #555; margin-top: 6px; }
+    .doc-title { text-align: center; font-size: 19px; font-weight: bold; letter-spacing: 1.5px; color: #7b8cde; margin: 18px 0 4px 0; text-transform: uppercase; }
+    .att-line { text-align: center; font-size: 12px; color: #888; margin-bottom: 18px; }
+    .info-box { display: flex; justify-content: space-between; border: 1px solid #ddd; border-radius: 6px; padding: 12px 18px; margin-bottom: 18px; background: #fafafa; }
+    .info-box div { font-size: 13px; }
+    .info-box strong { display: block; font-size: 10.5px; text-transform: uppercase; color: #888; letter-spacing: 0.5px; margin-bottom: 2px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    th { background: #eee; border: 1px solid #ccc; padding: 9px 8px; font-size: 12px; }
+    td { border: 1px solid #ccc; padding: 9px 8px; font-size: 12px; }
+    .sign-section { display: flex; justify-content: space-between; margin-top: 50px; gap: 20px; }
+    .sign-box { flex: 1; text-align: center; }
+    .sign-line { border-top: 1px solid #333; margin-top: 45px; padding-top: 6px; font-size: 12px; }
+    .sign-role { font-size: 12.5px; font-weight: bold; color: #444; margin-bottom: 2px; }
+    .sign-sub { font-size: 10.5px; color: #999; }
     @media print { body { padding: 15px; } }
   </style></head><body>
-  <h2>JUTA FNB SDN BHD (202501027901)</h2>
-  <p class="sub">ATT: MR HONG — 012 7638835</p>
-  <div class="info">
-    <p><strong>Staff Name:</strong> ${staffName}</p>
-    <p><strong>Date:</strong> ${date}</p>
-    <p><strong>Delivery to:</strong> ${branch}</p>
+  <div class="company-header">
+    <div class="company-name">JUTA FNB SDN BHD</div>
+    <div class="company-address">
+      Reg No: C202501027901 / 1629313-D<br/>
+      B-01-18, Plaza Bukit Jalil (Aurora Place), No.1, Persiaran Jalil 1, Bandar Bukit Jalil,<br/>
+      57000 Kuala Lumpur, Wilayah Persekutuan Kuala Lumpur, Malaysia
+    </div>
+    <div class="company-contact">+60 12-763 8835 &nbsp;|&nbsp; jutafnb@gmail.com</div>
+  </div>
+  <div class="doc-title">Delivery Order</div>
+  <p class="att-line">ATT: MR HONG — 012 7638835</p>
+  <div class="info-box">
+    <div><strong>Staff Name</strong>${staffName}</div>
+    <div><strong>Date</strong>${date}</div>
+    <div><strong>Delivery To</strong>${branch}</div>
   </div>
   <table>
     <thead>
@@ -344,6 +363,26 @@ function generatePrint() {
     </thead>
     <tbody>${rows}</tbody>
   </table>
+  <div class="sign-section">
+    <div class="sign-box">
+      <div class="sign-line">
+        <div class="sign-role">Prepared by</div>
+        <div class="sign-sub">Name / Signature / Date</div>
+      </div>
+    </div>
+    <div class="sign-box">
+      <div class="sign-line">
+        <div class="sign-role">Delivered by</div>
+        <div class="sign-sub">Name / Signature / Date</div>
+      </div>
+    </div>
+    <div class="sign-box">
+      <div class="sign-line">
+        <div class="sign-role">Received by (Branch)</div>
+        <div class="sign-sub">Name / Signature / Date</div>
+      </div>
+    </div>
+  </div>
   </body></html>`;
 
   const win = window.open("", "_blank");
